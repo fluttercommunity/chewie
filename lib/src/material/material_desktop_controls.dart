@@ -242,16 +242,17 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
 
   Widget _buildOptionsButton({IconData? icon, bool isPadded = false}) {
     final options = <OptionItem>[
-      OptionItem(
-        onTap: (context) async {
-          Navigator.pop(context);
-          _onSpeedButtonTap();
-        },
-        iconData: Icons.speed,
-        title:
-            chewieController.optionsTranslation?.playbackSpeedButtonText ??
-            'Playback speed',
-      ),
+      if (chewieController.allowPlaybackSpeedChanging)
+        OptionItem(
+          onTap: (context) async {
+            Navigator.pop(context);
+            _onSpeedButtonTap();
+          },
+          iconData: Icons.speed,
+          title:
+              chewieController.optionsTranslation?.playbackSpeedButtonText ??
+              'Playback speed',
+        ),
       if (chewieController.hasVideoQualities)
         OptionItem(
           onTap: (context) async {
