@@ -72,6 +72,18 @@ class _CupertinoControlsState extends State<CupertinoControls>
   /// looking at.
   bool get _showBufferingIndicator =>
       _displayBufferingIndicator && !chewieController.isPlaybackRemote;
+
+  /// Whether the video has played to its end.
+  ///
+  /// A live stream is never finished. Its position runs up to the end of the
+  /// window that is currently buffered, so the check below would read as the
+  /// video ending: the centre button would turn into a replay button (#837,
+  /// #894).
+  bool get _isFinished =>
+      !chewieController.isLive &&
+      _latestValue.position >= _latestValue.duration &&
+      _latestValue.duration.inSeconds > 0;
+
   double selectedSpeed = 1.0;
   late VideoPlayerController controller;
 
@@ -429,9 +441,7 @@ class _CupertinoControlsState extends State<CupertinoControls>
     // is playing.
     if (chewieController.isPlaybackRemote) return const SizedBox.expand();
 
-    final bool isFinished =
-        (_latestValue.position >= _latestValue.duration) &&
-        _latestValue.duration.inSeconds > 0;
+    final bool isFinished = _isFinished;
     final bool showPlayButton =
         widget.showPlayButton && !_latestValue.isPlaying && !_dragging;
 
@@ -896,9 +906,7 @@ class _CupertinoControlsState extends State<CupertinoControls>
   }
 
   void _playPause() {
-    final isFinished =
-        _latestValue.position >= _latestValue.duration &&
-        _latestValue.duration.inSeconds > 0;
+    final isFinished = _isFinished;
 
     final playback = _playback;
 
