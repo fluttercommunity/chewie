@@ -67,6 +67,17 @@ class _MaterialControlsState extends State<MaterialControls>
   bool get _showBufferingIndicator =>
       _displayBufferingIndicator && !chewieController.isPlaybackRemote;
 
+  /// Whether the video has played to its end.
+  ///
+  /// A live stream is never finished. Its position runs up to the end of the
+  /// window that is currently buffered, so the check below would read as the
+  /// video ending: the centre button would turn into a replay button and
+  /// pressing it would seek back to the start of the stream (#837, #894).
+  bool get _isFinished =>
+      !chewieController.isLive &&
+      _latestValue.position >= _latestValue.duration &&
+      _latestValue.duration.inSeconds > 0;
+
   /// Fraction of the hit area's width on each side that reacts to
   /// double-tap-to-seek, YouTube-style. The middle band is a dead zone.
   static const _doubleTapSeekZoneFraction = 0.4;
@@ -487,9 +498,7 @@ class _MaterialControlsState extends State<MaterialControls>
     // is playing.
     if (chewieController.isPlaybackRemote) return const SizedBox.expand();
 
-    final bool isFinished =
-        (_latestValue.position >= _latestValue.duration) &&
-        _latestValue.duration.inSeconds > 0;
+    final bool isFinished = _isFinished;
     final bool showPlayButton =
         widget.showPlayButton && !_dragging && !notifier.hideStuff;
 
@@ -787,9 +796,7 @@ class _MaterialControlsState extends State<MaterialControls>
   }
 
   void _playPause() {
-    final bool isFinished =
-        (_latestValue.position >= _latestValue.duration) &&
-        _latestValue.duration.inSeconds > 0;
+    final bool isFinished = _isFinished;
 
     final playback = _playback;
 
@@ -840,15 +847,12 @@ class _MaterialControlsState extends State<MaterialControls>
     _seekRelative(const Duration(seconds: 10));
   }
 
-  bool get _canDoubleTapSeek {
-    final bool isFinished =
-        (_latestValue.position >= _latestValue.duration) &&
-        _latestValue.duration.inSeconds > 0;
-
-    return chewieController.allowDoubleTapSeek &&
-        !chewieController.isLive &&
-        !isFinished;
-  }
+  /// Double-tap seeking needs a known, seekable timeline, so it is off for a
+  /// live stream as well as for a video that has ended.
+  bool get _canDoubleTapSeek =>
+      chewieController.allowDoubleTapSeek &&
+      !chewieController.isLive &&
+      !_isFinished;
 
   void _onHitAreaTapUp(TapUpDetails details, double width) {
     // While the seek indicator is visible, single taps in the zone that
