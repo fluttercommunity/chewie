@@ -165,11 +165,16 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
             absorbing: notifier.hideStuff,
             child: Stack(
               children: [
+                // The spinner sits under the hit area instead of replacing it:
+                // a stream that is slow or stalled must not take pause, resume
+                // and replay away with it (#903, #906, #907).
                 if (_showBufferingIndicator)
-                  _chewieController?.bufferingBuilder?.call(context) ??
-                      const Center(child: CircularProgressIndicator())
-                else
-                  _buildHitArea(),
+                  IgnorePointer(
+                    child:
+                        _chewieController?.bufferingBuilder?.call(context) ??
+                        const Center(child: CircularProgressIndicator()),
+                  ),
+                _buildHitArea(),
                 Column(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: <Widget>[
