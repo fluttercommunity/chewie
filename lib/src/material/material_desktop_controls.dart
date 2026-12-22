@@ -74,6 +74,17 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
   bool get _showBufferingIndicator =>
       _displayBufferingIndicator && !chewieController.isPlaybackRemote;
 
+  /// Whether the video has played to its end.
+  ///
+  /// A live stream is never finished. Its position runs up to the end of the
+  /// window that is currently buffered, so the check below would read as the
+  /// video ending: the centre button would turn into a replay button (#837,
+  /// #894).
+  bool get _isFinished =>
+      !chewieController.isLive &&
+      _latestValue.position >= _latestValue.duration &&
+      _latestValue.duration.inSeconds > 0;
+
   final barHeight = 48.0 * 1.5;
   final marginSize = 5.0;
 
@@ -504,9 +515,7 @@ class _MaterialDesktopControlsState extends State<MaterialDesktopControls>
     // is playing.
     if (chewieController.isPlaybackRemote) return const SizedBox.expand();
 
-    final bool isFinished =
-        _latestValue.position >= _latestValue.duration &&
-        _latestValue.duration.inSeconds > 0;
+    final bool isFinished = _isFinished;
     final bool showPlayButton =
         widget.showPlayButton && !_dragging && !notifier.hideStuff;
 
