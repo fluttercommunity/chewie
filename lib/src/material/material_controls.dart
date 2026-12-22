@@ -243,16 +243,17 @@ class _MaterialControlsState extends State<MaterialControls>
 
   List<OptionItem> _buildOptions(BuildContext context) {
     final options = <OptionItem>[
-      OptionItem(
-        onTap: (context) async {
-          Navigator.pop(context);
-          _onSpeedButtonTap();
-        },
-        iconData: Icons.speed,
-        title:
-            chewieController.optionsTranslation?.playbackSpeedButtonText ??
-            'Playback speed',
-      ),
+      if (chewieController.allowPlaybackSpeedChanging)
+        OptionItem(
+          onTap: (context) async {
+            Navigator.pop(context);
+            _onSpeedButtonTap();
+          },
+          iconData: Icons.speed,
+          title:
+              chewieController.optionsTranslation?.playbackSpeedButtonText ??
+              'Playback speed',
+        ),
       if (chewieController.hasVideoQualities)
         OptionItem(
           onTap: (context) async {
